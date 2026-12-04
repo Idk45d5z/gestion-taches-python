@@ -1,4 +1,22 @@
+
 taches = []
+
+
+def statut(tache):
+    return "Terminée" if tache["terminee"] else "À faire"
+
+
+def demander_numero(message):
+    """Retourne l'index (0, 1, ...) de la tâche choisie, ou None si invalide."""
+    if not taches:
+        print("Aucune tâche.")
+        return None
+    afficher_taches()
+    saisie = input(message).strip()
+    if not saisie.isdigit() or not 1 <= int(saisie) <= len(taches):
+        print("Aucune tâche avec ce numéro.")
+        return None
+    return int(saisie) - 1
 
 
 def ajouter_tache():
@@ -16,8 +34,7 @@ def afficher_taches():
         return
     print("\n=== Liste des tâches ===")
     for i, tache in enumerate(taches, start=1):
-        statut = "Terminée" if tache.get("terminee") else "En cours"
-        print(f"{i}. {tache['titre']} [{statut}]")
+        print(f"{i}. {tache['titre']} [{statut(tache)}]")
 
 
 def rechercher_tache():
@@ -28,30 +45,21 @@ def rechercher_tache():
         return
     print("\n=== Résultats de recherche ===")
     for i, tache in enumerate(resultats, start=1):
-        statut = "Terminée" if tache.get("terminee") else "En cours"
-        print(f"{i}. {tache['titre']} [{statut}]")
+        print(f"{i}. {tache['titre']} [{statut(tache)}]")
 
 
-def menu():
-    while True:
-        print("\n=== GESTION DES TACHES V1 ===")
-        print("1. Ajouter")
-        print("2. Afficher")
-        print("3. Rechercher")
-        print("4. Quitter")
-        choix = input("Choix : ").strip()
-        if choix == "1":
-            ajouter_tache()
-        elif choix == "2":
-            afficher_taches()
-        elif choix == "3":
-            rechercher_tache()
-        elif choix == "4":
-            print("Fermeture du programme.")
-            break
-        else:
-            print("Choix invalide.")
+def modifier_tache():
+    index = demander_numero("Numéro de la tâche à modifier : ")
+    if index is None:
+        return
+    nouveau_titre = input("Nouveau titre : ").strip()
+    if not nouveau_titre:
+        print("Titre vide, modification annulée.")
+        return
+    taches[index]["titre"] = nouveau_titre
+    print("Tâche modifiée !")
 
 
-if __name__ == "__main__":
-    menu()
+def supprimer_tache():
+    index = demander_numero("Numéro de la tâche à supprimer : ")
+    if index is None:
